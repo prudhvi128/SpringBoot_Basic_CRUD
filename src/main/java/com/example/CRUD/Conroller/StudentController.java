@@ -59,4 +59,13 @@ public class StudentController {
         }
         return ResponseEntity.status(HttpStatus.OK).body("student is deleted ");
     }
+
+    @PatchMapping("/{id}")
+    public String deleteStudentSoft(@PathVariable Long id){
+        Student student = studentService.softDelete(id);
+        if(student==null){
+            return "student not found";
+        }
+        return "student is deleted ";
+    }
 }

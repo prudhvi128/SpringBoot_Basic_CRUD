@@ -12,6 +12,15 @@ public class Student {
     private int age;
     private int rollno;
     private String subject;
+    private boolean deleted;
+
+    public boolean isDeleted() {
+        return deleted;
+    }
+
+    public void setDeleted(boolean deleted) {
+        this.deleted = deleted;
+    }
 
     public Long getId() {
         return id;
