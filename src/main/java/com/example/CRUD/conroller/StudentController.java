@@ -6,6 +6,7 @@ import com.example.CRUD.dto.UpdateStudentRequestDto;
 import com.example.CRUD.dto.UpdateStudentResponseDto;
 import com.example.CRUD.service.StudentService;
 import com.example.CRUD.entity.Student;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,7 +24,7 @@ public class StudentController {
     }
 
     @PostMapping
-    public ResponseEntity<CreateStudentResponseDto> create(@RequestBody CreateStudentRequestDto createStudentRequestDto){
+    public ResponseEntity<CreateStudentResponseDto> create(@RequestBody @Valid CreateStudentRequestDto createStudentRequestDto){
         CreateStudentResponseDto createStudentResponseDto= studentService.createStudent(createStudentRequestDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(createStudentResponseDto);
     }
