@@ -1,4 +1,4 @@
-package com.example.CRUD.Repository;
+package com.example.CRUD.repository;
 
 import com.example.CRUD.entity.Student;
 import org.springframework.data.jpa.repository.JpaRepository;
