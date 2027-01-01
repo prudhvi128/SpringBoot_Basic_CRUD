@@ -7,7 +7,7 @@ public class UpdateStudentResponseDto {
     private String name;
     private int age;
     private String email;
-    private int rollNo;
+    private Integer rollno;
     private String subject;
     private String message;
     private LocalDateTime updatedAt;
@@ -44,12 +44,12 @@ public class UpdateStudentResponseDto {
         this.email = email;
     }
 
-    public int getRollNo() {
-        return rollNo;
+    public Integer getRollNo() {
+        return rollno;
     }
 
-    public void setRollNo(int rollNo) {
-        this.rollNo = rollNo;
+    public void setRollNo(Integer rollNo) {
+        this.rollno = rollNo;
     }
 
     public String getSubject() {
