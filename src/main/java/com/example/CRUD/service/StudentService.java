@@ -4,15 +4,18 @@ import com.example.CRUD.dto.CreateStudentRequestDto;
 import com.example.CRUD.dto.CreateStudentResponseDto;
 import com.example.CRUD.dto.UpdateStudentRequestDto;
 import com.example.CRUD.dto.UpdateStudentResponseDto;
+import com.example.CRUD.exception.DuplicateResourceException;
+import com.example.CRUD.exception.ResourceNotFoundException;
 import com.example.CRUD.repository.StudentRepository;
 import com.example.CRUD.entity.Student;
 import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-@Component
+@Service
 public class StudentService {
     private final StudentRepository studentRepository;
     public StudentService(StudentRepository studentRepository) {
@@ -25,6 +28,10 @@ public class StudentService {
         student.setUpdatedAt(LocalDateTime.now());
         student.setDeleted(false);
 
+        if(emailExists(student)){
+            throw new DuplicateResourceException("student with email: "+ student.getEmail()+"already exists");
+        }
+
         Student studentResp= studentRepository.save(student);
 
         return mapToDto(studentResp);
@@ -33,58 +40,55 @@ public class StudentService {
 
     public CreateStudentResponseDto getStudent(Long id){
 
-        Optional<Student> student = studentRepository.findByIdAndDeletedFalse(id);
-        return student.map(this::mapToDto).orElse(null);
+        Student student = studentRepository
+                .findByIdAndDeletedFalse(id)
+                .orElseThrow(()-> new ResourceNotFoundException("Student with id : "+ id +"not found"));
+
+        return  mapToDto(student);
     }
 
     public List<CreateStudentResponseDto> getAllStudents(){
         List<Student> students = studentRepository.findByAndDeletedFalse();
-        if(students.isEmpty()){
-            return null;
-        }
+
         return students.stream()
                 .map(this::mapToDto)
                 .toList();
     }
 
     public UpdateStudentResponseDto updateStudent(Long id , UpdateStudentRequestDto updateStudentRequestDto){
-        Optional<Student> existingStudent = studentRepository.findByIdAndDeletedFalse(id);
-        if(existingStudent.isEmpty()){
-            return null;
-        }
-        Student updatedStudent = existingStudent.get();
+        Student existingStudent = studentRepository
+                .findByIdAndDeletedFalse(id)
+                .orElseThrow(()-> new ResourceNotFoundException("Student with id : "+ id +"not found"));
 
-        updatedStudent.setName(updateStudentRequestDto.getName());
-        updatedStudent.setAge(updateStudentRequestDto.getAge());
-        updatedStudent.setRollno(updateStudentRequestDto.getRollNo());
-        updatedStudent.setSubject(updateStudentRequestDto.getSubject());
-        updatedStudent.setDeleted(false);
-        updatedStudent.setUpdatedAt(LocalDateTime.now());
-        studentRepository.save(updatedStudent);
+        existingStudent.setName(updateStudentRequestDto.getName());
+        existingStudent.setAge(updateStudentRequestDto.getAge());
+        existingStudent.setRollno(updateStudentRequestDto.getRollNo());
+        existingStudent.setSubject(updateStudentRequestDto.getSubject());
+        existingStudent.setDeleted(false);
+        existingStudent.setUpdatedAt(LocalDateTime.now());
+        studentRepository.save(existingStudent);
 
-        return mapToUpdateDto(updatedStudent);
+        return mapToUpdateDto(existingStudent);
     }
 
-    public boolean deleteStudent(Long id){
-        Optional<Student> student = studentRepository.findById(id);
-        if(student.isEmpty()){
-            return false;
-        }
+    public void deleteStudent(Long id){
+        Student studentToBeDeleted = studentRepository
+                .findById(id)
+                .orElseThrow(()-> new ResourceNotFoundException("Student with id : "+ id +"not found"));
+
         studentRepository.deleteById(id);
-        return true;
     }
 
-    public Student softDelete(Long id){
-        Optional<Student> student = studentRepository.findById(id);
-        if(student.isEmpty()){
-            return null;
-        }
-        student.get().setDeleted(true);
-        return studentRepository.save(student.get());
+    public void softDelete(Long id){
+        Student studentToBeDeleted = studentRepository
+                .findById(id)
+                .orElseThrow(()-> new ResourceNotFoundException("Student with id : "+ id +"not found"));
+        studentToBeDeleted.setDeleted(true);
+        studentRepository.save(studentToBeDeleted);
     }
 
 
-    public Student mapToEntity(CreateStudentRequestDto createStudentRequestDto){
+    private Student mapToEntity(CreateStudentRequestDto createStudentRequestDto){
         Student student = new Student();
         student.setName(createStudentRequestDto.getName());
         student.setAge(createStudentRequestDto.getAge());
@@ -95,7 +99,7 @@ public class StudentService {
     }
 
 
-    public CreateStudentResponseDto mapToDto(Student student){
+    private CreateStudentResponseDto mapToDto(Student student){
         CreateStudentResponseDto createStudentResponseDto = new CreateStudentResponseDto();
         createStudentResponseDto.setId(student.getId());
         createStudentResponseDto.setName(student.getName());
@@ -106,7 +110,7 @@ public class StudentService {
         return createStudentResponseDto;
     }
 
-    public UpdateStudentResponseDto mapToUpdateDto(Student student){
+    private UpdateStudentResponseDto mapToUpdateDto(Student student){
         UpdateStudentResponseDto updateStudentResponseDto = new UpdateStudentResponseDto();
         updateStudentResponseDto.setId(student.getId());
         updateStudentResponseDto.setName(student.getName());
@@ -118,5 +122,9 @@ public class StudentService {
         updateStudentResponseDto.setUpdatedAt(student.getUpdatedAt());
 
         return  updateStudentResponseDto;
+    }
+
+    private boolean emailExists(Student student){
+        return studentRepository.existsByEmail(student.getEmail());
     }
 }

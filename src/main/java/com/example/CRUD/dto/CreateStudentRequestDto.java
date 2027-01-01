@@ -12,10 +12,10 @@ public class CreateStudentRequestDto {
     private String email;
 
     @Min(value=18,message="student must be atleast 18")
-    private int age;
+    private Integer age;
 
     @NotNull(message="roll no must not be null")
-    private int rollno;
+    private Integer rollno;
 
     @NotBlank(message = "subject is required")
     private String subject;
